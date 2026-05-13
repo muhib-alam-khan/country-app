@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <section class="country-card">
+            <div class="hero">
+                <p class="eyebrow">Country Finder</p>
+                <h1>Search a country and see results instantly</h1>
+                <p class="subtitle">Enter a country name to view its flag, capital, and population in a responsive card
+                    designed for mobile and desktop.</p>
+            </div>
+
+            <form id="searchForm">
+                <label for="countryInput">Country name</label>
+                <div class="field-group">
+                    <input id="countryInput" type="text" placeholder="Enter a country name" autocomplete="off" required>
+                    <button type="submit">Get Info</button>
+                </div>
+            </form>
+
+            <div class="result-panel">
+                <div class="flag-frame">
+                    <img id="flagImage" src="" alt="Country flag">
+                </div>
+                <div class="result-copy">
+                    <div>
+                        <span class="label">Country</span>
+                        <h1 class="name">No country selected yet</h1>
+                    </div>
+                    <div>
+                        <span class="label">Capital</span>
+                        <p class="capital">—</p>
+                    </div>
+                    <div>
+                        <span class="label">Population</span>
+                        <p class="population">—</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const searchForm = document.getElementById("searchForm");
+        const countryInput = document.getElementById("countryInput");
+        const flagImage = document.getElementById("flagImage");
+
+        searchForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const countryName = countryInput.value.trim();
+            if (!countryName) {
+                return;
+            }
+
+            fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(countryName)}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Country not found");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const country = data[0];
+                    document.querySelector(".name").textContent = country.name.common;
+                    document.querySelector(".capital").textContent = country.capital?.[0] || "No capital";
+                    document.querySelector(".population").textContent = country.population.toLocaleString();
+                    flagImage.src = country.flags.png;
+                    flagImage.alt = `Flag of ${country.name.common}`;
+                })
+                .catch(() => {
+                    document.querySelector(".name").textContent = "Country not found";
+                    document.querySelector(".capital").textContent = "—";
+                    document.querySelector(".population").textContent = "—";
+                    flagImage.src = "";
+                    flagImage.alt = "No flag available";
+                });
+        });
+    </script>
+</body>
+
+</html>
